@@ -1,0 +1,188 @@
+/* src/components/MapUI.css - красивые стили для интерфейса */
+
+/* Контейнер карты */
+.map-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Панель управления */
+.map-control-panel {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Кнопки управления картой */
+.map-control-btn {
+    width: 44px;
+    height: 44px;
+    background: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    color: #333;
+}
+
+.map-control-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.map-control-btn:active {
+    transform: scale(0.95);
+}
+
+/* Информационная панель */
+.map-info-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    font-size: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Статистика */
+.map-stats {
+    display: flex;
+    gap: 20px;
+}
+
+.map-stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.map-stat-label {
+    color: #666;
+    font-size: 13px;
+}
+
+.map-stat-value {
+    font-weight: 700;
+    font-size: 18px;
+    color: #667eea;
+}
+
+/* Кнопка в стиле градиент */
+.map-primary-btn {
+    background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+    color: rgb(0, 0, 0);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.map-primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
+}
+
+.map-primary-btn:active {
+    transform: translateY(0);
+}
+
+/* Легенда карты */
+.map-legend {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.map-legend-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #333;
+}
+
+.map-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.map-legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff4444;
+}
+
+.map-legend-text {
+    color: #555;
+}
+
+
+@media (max-width: 768px) {
+    .map-info-panel {
+        flex-direction: column;
+        align-items: flex-start;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+    }
+    
+    .map-stats {
+        flex-wrap: wrap;
+    }
+    
+    .map-control-panel {
+        top: 10px;
+        right: 10px;
+    }
+    
+    .map-control-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+    }
+    
+    .map-legend {
+        display: none;
+    }
+}
