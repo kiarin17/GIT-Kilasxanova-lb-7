@@ -1,30 +1,147 @@
-/* src/components/MapUI.css - красивые стили для интерфейса */
 
-/* Контейнер карты */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body, #root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+}
+
+#map-container {
+    width: 100%;
+    height: 100%;
+}
+
 .map-container {
     position: relative;
     width: 100%;
     height: 100%;
 }
 
-/* Панель управления */
-.map-control-panel {
+
+.map-left-panel {
     position: absolute;
     top: 20px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 180px;
+}
+
+
+.map-button-group {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.map-button-group-title {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 10px;
+    padding-left: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.map-button-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+
+.map-primary-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.map-primary-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+
+.map-preset-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    background: #f0f0f0;
+    color: #333;
+}
+
+.map-preset-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.map-preset-btn:hover:not(.active) {
+    background: #e0e0e0;
+}
+
+
+.map-toggle-btn {
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    background: #f0f0f0;
+    color: #333;
+}
+
+.map-toggle-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.map-toggle-btn:hover:not(.active) {
+    background: #e0e0e0;
+}
+
+
+.map-control-panel {
+    position: absolute;
+    bottom: 20px;
     right: 20px;
     z-index: 1000;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    animation: fadeIn 0.3s ease-out;
+    gap: 8px;
 }
 
-/* Кнопки управления картой */
 .map-control-btn {
     width: 44px;
     height: 44px;
-    background: white;
-    border: none;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 0, 0, 0.05);
     border-radius: 12px;
     cursor: pointer;
     font-size: 20px;
@@ -32,7 +149,7 @@
     align-items: center;
     justify-content: center;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     color: #333;
 }
 
@@ -40,139 +157,74 @@
     background: #667eea;
     color: white;
     transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
-.map-control-btn:active {
-    transform: scale(0.95);
-}
 
-/* Информационная панель */
-.map-info-panel {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    right: 20px;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
-    padding: 12px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
-    font-size: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-/* Статистика */
-.map-stats {
-    display: flex;
-    gap: 20px;
-}
-
-.map-stat-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.map-stat-label {
-    color: #666;
-    font-size: 13px;
-}
-
-.map-stat-value {
-    font-weight: 700;
-    font-size: 18px;
-    color: #667eea;
-}
-
-/* Кнопка в стиле градиент */
-.map-primary-btn {
-    background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
-    color: rgb(0, 0, 0);
-    border: none;
-    padding: 10px 20px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.map-primary-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
-}
-
-.map-primary-btn:active {
-    transform: translateY(0);
-}
-
-/* Легенда карты */
 .map-legend {
     position: absolute;
     bottom: 20px;
-    right: 20px;
+    left: 20px;
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
-    border-radius: 12px;
+    border-radius: 16px;
     padding: 12px 16px;
     font-size: 12px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
     z-index: 1000;
     border: 1px solid rgba(0, 0, 0, 0.05);
+    min-width: 170px;
 }
 
 .map-legend-title {
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     font-size: 13px;
     color: #333;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eee;
 }
 
 .map-legend-item {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
 .map-legend-color {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: #ff4444;
+}
+
+.map-legend-color.heatmap-low {
+    background: #3b82f6;
+}
+
+.map-legend-color.heatmap-mid {
+    background: #eab308;
+}
+
+.map-legend-color.heatmap-high {
+    background: #ef4444;
 }
 
 .map-legend-text {
     color: #555;
+    font-size: 12px;
 }
 
 
 @media (max-width: 768px) {
-    .map-info-panel {
-        flex-direction: column;
-        align-items: flex-start;
+    .map-left-panel {
+        top: 10px;
         left: 10px;
-        right: 10px;
-        bottom: 10px;
-    }
-    
-    .map-stats {
-        flex-wrap: wrap;
+        min-width: 140px;
+        gap: 8px;
     }
     
     .map-control-panel {
-        top: 10px;
+        bottom: 10px;
         right: 10px;
     }
     
@@ -184,5 +236,20 @@
     
     .map-legend {
         display: none;
+    }
+    
+    .map-preset-btn {
+        font-size: 11px;
+        padding: 6px 8px;
+    }
+    
+    .map-toggle-btn {
+        font-size: 11px;
+        padding: 6px 8px;
+    }
+    
+    .map-primary-btn {
+        font-size: 12px;
+        padding: 10px 12px;
     }
 }

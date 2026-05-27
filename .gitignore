@@ -21,3 +21,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Большие файлы данных
+src/data/kostroma-dtp.json
+node_modules/
+build/
+.env

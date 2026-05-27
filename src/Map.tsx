@@ -30,7 +30,6 @@ const MapWrapper = React.memo(
 
 const MapGL = () => {
     const [, setMapInstance] = useContext(MapContext);
-    const [stats, setStats] = useState({ total: 0, injured: 0, fatal: 0 });
 
     useEffect(() => {
         let map = null;
@@ -40,81 +39,53 @@ const MapGL = () => {
                 const mapglAPI = await load();
                 map = new mapglAPI.Map('map-container', {
                     center: [40.926776, 57.767903],
-                    zoom: 13,
+                    zoom: 18.5,
                     key: 'efb4c0d7-46d3-4b73-9bb2-70d9b27250e2',
-                    style: '885def78-b7bb-4ec0-8cb2-01d80324bfeb'
+                    style: '885def78-b7bb-4ec0-8cb2-01d80324bfeb',
+                    pitch: 85,
+                    rotation: -47,
+                    maxPitch: 89,
+                    lowZoomMaxPitch: 45,
+                    styleState: { globeEnabled: true }
                 });
 
-                // Подсчёт статистики
-                if (dtpData && dtpData.features) {
-                    const total = dtpData.features.length;
-                    let injured = 0;
-                    let fatal = 0;
-                    
-                    dtpData.features.forEach(feature => {
-                        if (feature.properties?.injured_count) {
-                            injured += feature.properties.injured_count;
-                        }
-                        if (feature.properties?.severity?.toLowerCase() === 'смертельный') {
-                            fatal++;
-                        }
-                    });
-                    
-                    setStats({ total, injured, fatal });
-                }
-
                 const source = new mapglAPI.GeoJsonSource(map, {
-                    data: dtpData,
+                    data: limitedDtpData,
                     attributes: { visible: true }
                 });
 
-                // const dtpLayer = {
-                //     id: 'dtp-points-layer',
-                //     filter: ['match', ['sourceAttr', 'visible'], [true], true, false],
-                //     type: 'point',
-                //     style: {
-                //         iconImage: 'авария',
-                //         iconWidth: 40,
-                //         iconColor: '#ff4444',
-                //         textField: ['concat', ['get', 'severity'], ' | ', ['get', 'category']],
-                //         textFont: ['Noto_Sans'],
-                //         textColor: '#000000',
-                //         textOffset: [0, -1.5]
-                //     }
-                // };
-
                 const heatmapLayer = {
-    id: 'dtp-heatmap-layer',
-    filter: ['match', ['sourceAttr', 'visible'], [true], true, false],
-    type: 'heatmap',
-    style: {
-        color: [
-            'interpolate',
-            ['linear'],
-            ['heatmap-density'],
-            0, 'rgba(0, 0, 0, 0)',           
-            0.1, 'rgba(0, 100, 255, 0.5)',   
-            0.3, 'rgba(0, 200, 255, 0.7)', 
-            0.5, 'rgba(100, 255, 100, 0.8)', 
-            0.7, 'rgba(255, 200, 0, 0.9)',   
-            0.9, 'rgba(255, 100, 0, 1)',     
-            1, 'rgba(255, 0, 0, 1)'          
-        ],
-        radius: 25,     
-        intensity: 0.7,  
-        opacity: 0.8     
-    }
-};
+                    id: 'dtp-heatmap-layer',
+                    filter: ['match', ['sourceAttr', 'visible'], [true], true, false],
+                    type: 'heatmap',
+                    style: {
+                        color: [
+                            'interpolate',
+                            ['linear'],
+                            ['heatmap-density'],
+                            0, 'rgba(0, 0, 0, 0)',
+                            0.1, 'rgba(0, 100, 255, 0.5)',
+                            0.3, 'rgba(0, 200, 255, 0.7)',
+                            0.5, 'rgba(100, 255, 100, 0.8)',
+                            0.7, 'rgba(255, 200, 0, 0.9)',
+                            0.9, 'rgba(255, 100, 0, 1)',
+                            1, 'rgba(255, 0, 0, 1)'
+                        ],
+                        radius: 25,
+                        intensity: 0.7,
+                        opacity: 0.8
+                    }
+                };
 
-                // map.on('styleload', () => {
-                //     map.addLayer(dtpLayer);
-                //     console.log('Слой с ДТП добавлен');
-                // });
+                map.patchStyleState({ 
+                    graphicsPreset: 'immersive',
+                    globeEnabled: true,
+                });
 
                 map.on('styleload', () => {
-    map.addLayer(heatmapLayer); 
-    console.log('Тепловая карта ДТП добавлена');
-});
+                    map.addLayer(heatmapLayer);
+                    console.log('Тепловая карта ДТП добавлена');
+                });
 
                 setMapInstance(map);
                 console.log('Карта успешно создана');
@@ -140,69 +111,156 @@ const MapGL = () => {
     );
 };
 
-const MoveMapButton = () => {
-    const [mapInstance] = useContext(MapContext);
 
-    const setInitialCenter = useCallback(() => {
+const MapUI = () => {
+    const [mapInstance] = useContext(MapContext);
+    const [currentPreset, setCurrentPreset] = useState('immersive');
+    const [trafficEnabled, setTrafficEnabled] = useState(false);
+    const [globeEnabled, setGlobeEnabled] = useState(true);
+    const [immersiveRoadsEnabled, setImmersiveRoadsEnabled] = useState(false);
+
+    const setPreset = (preset) => {
+        if (mapInstance) {
+            mapInstance.patchStyleState({ graphicsPreset: preset });
+            setCurrentPreset(preset);
+            console.log('Графический режим:', preset);
+        }
+    };
+
+    const toggleTraffic = () => {
+        if (mapInstance) {
+            const newState = !trafficEnabled;
+            mapInstance.setTrafficEnabled(newState);
+            setTrafficEnabled(newState);
+            console.log('Пробки:', newState ? 'включены' : 'выключены');
+        }
+    };
+
+    const toggleGlobe = () => {
+        if (mapInstance) {
+            const currentState = mapInstance.getStyleState();
+            const newState = !currentState.globeEnabled;
+            mapInstance.patchStyleState({ globeEnabled: newState });
+            setGlobeEnabled(newState);
+            console.log('Глобус:', newState ? 'включен' : 'выключен');
+        }
+    };
+
+    const toggleImmersiveRoads = () => {
+        if (mapInstance) {
+            const newState = !immersiveRoadsEnabled;
+            mapInstance.patchStyleState({ immersiveRoadsOn: newState });
+            setImmersiveRoadsEnabled(newState);
+            console.log('Иммерсивные дороги:', newState ? 'включены' : 'выключены');
+        }
+    };
+
+    const setInitialCenter = () => {
         if (mapInstance) {
             mapInstance.setCenter([40.926894, 57.767918]);
             console.log('Центр карты установлен на Кострому');
         }
-    }, [mapInstance]);
+    };
 
-    return (
-        <button className="map-primary-btn" onClick={setInitialCenter}>
-            Вернуться в центр Костромы
-        </button>
-    );
-};
-
-// Компонент управления картой
-const MapControls = () => {
-    const [mapInstance] = useContext(MapContext);
-    
     const zoomIn = () => {
         if (mapInstance) {
             const zoom = mapInstance.getZoom();
             mapInstance.setZoom(zoom + 1);
         }
     };
-    
+
     const zoomOut = () => {
         if (mapInstance) {
             const zoom = mapInstance.getZoom();
             mapInstance.setZoom(zoom - 1);
         }
     };
-    
-    
-};
 
-console.log('Пример данных:', dtpData.features[0]?.properties);
-
-export const Map = () => {
-    const [stats, setStats] = useState({ total: 0, injured: 0, fatal: 0 });
-    
-   
-    
     return (
-        <MapProvider>
-            <div className="map-container" style={{ width: '100%', height: '100%', position: 'relative' }}>
-                <div style={{ position: 'absolute', top: '20px', left: '20px', zIndex: 1000 }}>
-                    <MoveMapButton />
-                </div>
-                <MapControls />
+        <>
+            {/* Левая панель */}
+            <div className="map-left-panel">
+                <button className="map-primary-btn" onClick={setInitialCenter}>
+                    Вернуться в центр Костромы
+                </button>
                 
-                
-                
-                <div className="map-legend">
-                    <div className="map-legend-title">Легенда</div>
-                    <div className="map-legend-item">
-                        <div className="map-legend-color" style={{ background: '#ff4444' }}></div>
-                        <span className="map-legend-text">Место ДТП</span>
+                <div className="map-button-group">
+                    <div className="map-button-group-title">Графический режим</div>
+                    <div className="map-button-row">
+                        <button 
+                            className={`map-preset-btn ${currentPreset === 'light' ? 'active' : ''}`}
+                            onClick={() => setPreset('light')}
+                        >
+                            Light
+                        </button>
+                        <button 
+                            className={`map-preset-btn ${currentPreset === 'normal' ? 'active' : ''}`}
+                            onClick={() => setPreset('normal')}
+                        >
+                            Normal
+                        </button>
+                        <button 
+                            className={`map-preset-btn ${currentPreset === 'immersive' ? 'active' : ''}`}
+                            onClick={() => setPreset('immersive')}
+                        >
+                            Immersive
+                        </button>
                     </div>
                 </div>
                 
+                <div className="map-button-group">
+                    <div className="map-button-group-title">Эффекты</div>
+                    <button 
+                        className={`map-toggle-btn ${trafficEnabled ? 'active' : ''}`}
+                        onClick={toggleTraffic}
+                    >
+                        Пробки {trafficEnabled ? 'ON' : 'OFF'}
+                    </button>
+                    <button 
+                        className={`map-toggle-btn ${globeEnabled ? 'active' : ''}`}
+                        onClick={toggleGlobe}
+                        style={{ marginTop: '8px' }}
+                    >
+                        Глобус {globeEnabled ? 'ON' : 'OFF'}
+                    </button>
+                    <button 
+                        className={`map-toggle-btn ${immersiveRoadsEnabled ? 'active' : ''}`}
+                        onClick={toggleImmersiveRoads}
+                        style={{ marginTop: '8px' }}
+                    >
+                        3D Дороги {immersiveRoadsEnabled ? 'ON' : 'OFF'}
+                    </button>
+                </div>
+            </div>
+            
+            
+            
+            {/* Легенда */}
+            <div className="map-legend">
+                <div className="map-legend-title">Легенда тепловой карты</div>
+                <div className="map-legend-item">
+                    <div className="map-legend-color heatmap-low"></div>
+                    <span className="map-legend-text">Низкая плотность ДТП</span>
+                </div>
+                <div className="map-legend-item">
+                    <div className="map-legend-color heatmap-mid"></div>
+                    <span className="map-legend-text">Средняя плотность</span>
+                </div>
+                <div className="map-legend-item">
+                    <div className="map-legend-color heatmap-high"></div>
+                    <span className="map-legend-text">Высокая плотность</span>
+                </div>
+            </div>
+        </>
+    );
+};
+
+
+export const Map = () => {
+    return (
+        <MapProvider>
+            <div className="map-container" style={{ width: '100%', height: '100%', position: 'relative' }}>
+                <MapUI />
                 <div style={{ width: '100%', height: '100%' }}>
                     <MapGL />
                 </div>
