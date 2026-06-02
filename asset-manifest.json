@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/GIT-Kilasxanova-lb-7/static/css/main.650e5fbf.css",
-    "main.js": "/GIT-Kilasxanova-lb-7/static/js/main.4212e6da.js",
+    "main.css": "/GIT-Kilasxanova-lb-7/static/css/main.49617ca0.css",
+    "main.js": "/GIT-Kilasxanova-lb-7/static/js/main.60f92686.js",
     "index.html": "/GIT-Kilasxanova-lb-7/index.html",
-    "main.650e5fbf.css.map": "/GIT-Kilasxanova-lb-7/static/css/main.650e5fbf.css.map",
-    "main.4212e6da.js.map": "/GIT-Kilasxanova-lb-7/static/js/main.4212e6da.js.map"
+    "main.49617ca0.css.map": "/GIT-Kilasxanova-lb-7/static/css/main.49617ca0.css.map",
+    "main.60f92686.js.map": "/GIT-Kilasxanova-lb-7/static/js/main.60f92686.js.map"
   },
   "entrypoints": [
-    "static/css/main.650e5fbf.css",
-    "static/js/main.4212e6da.js"
+    "static/css/main.49617ca0.css",
+    "static/js/main.60f92686.js"
   ]
 }
