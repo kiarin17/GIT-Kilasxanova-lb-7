@@ -39,14 +39,14 @@ const MapGL = () => {
                 const mapglAPI = await load();
                 map = new mapglAPI.Map('map-container', {
                     center: [40.926776, 57.767903],
-                    zoom: 18.5,
+                    zoom: 13,
                     key: 'efb4c0d7-46d3-4b73-9bb2-70d9b27250e2',
-                    style: '885def78-b7bb-4ec0-8cb2-01d80324bfeb',
-                    pitch: 85,
-                    rotation: -47,
-                    maxPitch: 89,
+                    style: 'ffc2e538-585f-4a0b-8e57-a5b36b5ef09d',
+                    pitch: 55,
+                    maxPitch: 70,
                     lowZoomMaxPitch: 45,
-                    styleState: { globeEnabled: true }
+                    trafficControl: true, 
+                    trafficOn: true 
                 });
 
                 const source = new mapglAPI.GeoJsonSource(map, {
@@ -54,41 +54,53 @@ const MapGL = () => {
                     attributes: { visible: true }
                 });
 
-                const heatmapLayer = {
-                    id: 'dtp-heatmap-layer',
-                    filter: ['match', ['sourceAttr', 'visible'], [true], true, false],
-                    type: 'heatmap',
-                    style: {
-                        color: [
-                            'interpolate',
-                            ['linear'],
-                            ['heatmap-density'],
-                            0, 'rgba(0, 0, 0, 0)',
-                            0.1, 'rgba(0, 100, 255, 0.5)',
-                            0.3, 'rgba(0, 200, 255, 0.7)',
-                            0.5, 'rgba(100, 255, 100, 0.8)',
-                            0.7, 'rgba(255, 200, 0, 0.9)',
-                            0.9, 'rgba(255, 100, 0, 1)',
-                            1, 'rgba(255, 0, 0, 1)'
-                        ],
-                        radius: 25,
-                        intensity: 0.7,
-                        opacity: 0.8
-                    }
-                };
+                // const heatmapLayer = {
+                //     id: 'dtp-heatmap-layer',
+                //     filter: ['match', ['sourceAttr', 'visible'], [true], true, false],
+                //     type: 'heatmap',
+                //     style: {
+                //         color: [
+                //             'interpolate',
+                //             ['linear'],
+                //             ['heatmap-density'],
+                //             0, 'rgba(0, 0, 0, 0)',
+                //             0.1, 'rgba(0, 100, 255, 0.5)',
+                //             0.3, 'rgba(0, 200, 255, 0.7)',
+                //             0.5, 'rgba(100, 255, 100, 0.8)',
+                //             0.7, 'rgba(255, 200, 0, 0.9)',
+                //             0.9, 'rgba(255, 100, 0, 1)',
+                //             1, 'rgba(255, 0, 0, 1)'
+                //         ],
+                //         radius: 25,
+                //         intensity: 0.7,
+                //         opacity: 0.8
+                //     }
+                // };
 
-                map.patchStyleState({ 
-                    graphicsPreset: 'immersive',
-                    globeEnabled: true,
+                // map.on('styleload', () => {
+                //     map.addLayer(heatmapLayer);
+                //     console.log('Тепловая карта ДТП добавлена');
+                // });
+
+            
+                map.on('trafficload', () => {
+                    console.log('Слой пробок загружен');
                 });
 
-                map.on('styleload', () => {
-                    map.addLayer(heatmapLayer);
-                    console.log('Тепловая карта ДТП добавлена');
+                map.on('trafficupdate', (data) => {
+                    console.log('Данные пробок обновлены', data);
+                });
+
+                map.on('trafficshow', () => {
+                    console.log('Пробки показаны');
+                });
+
+                map.on('traffichide', () => {
+                    console.log('Пробки скрыты');
                 });
 
                 setMapInstance(map);
-                console.log('Карта успешно создана');
+                console.log('Карта успешно создана с включенными пробками');
             } catch (error) {
                 console.error('Ошибка загрузки карты:', error);
             }
@@ -111,13 +123,13 @@ const MapGL = () => {
     );
 };
 
-
 const MapUI = () => {
     const [mapInstance] = useContext(MapContext);
-    const [currentPreset, setCurrentPreset] = useState('immersive');
-    const [trafficEnabled, setTrafficEnabled] = useState(false);
-    const [globeEnabled, setGlobeEnabled] = useState(true);
+    const [currentPreset, setCurrentPreset] = useState('normal');
+    const [trafficEnabled, setTrafficEnabled] = useState(true);
+    const [globeEnabled, setGlobeEnabled] = useState(false);
     const [immersiveRoadsEnabled, setImmersiveRoadsEnabled] = useState(false);
+    const [trafficScore, setTrafficScore] = useState(null);
 
     const setPreset = (preset) => {
         if (mapInstance) {
@@ -127,12 +139,20 @@ const MapUI = () => {
         }
     };
 
+
     const toggleTraffic = () => {
         if (mapInstance) {
-            const newState = !trafficEnabled;
-            mapInstance.setTrafficEnabled(newState);
-            setTrafficEnabled(newState);
-            console.log('Пробки:', newState ? 'включены' : 'выключены');
+            if (trafficEnabled) {
+               
+                mapInstance.hideTraffic();
+                console.log('Пробки скрыты');
+            } else {
+                
+                mapInstance.showTraffic();
+                console.log('Пробки показаны');
+            }
+          
+            setTrafficEnabled(!trafficEnabled);
         }
     };
 
@@ -176,6 +196,83 @@ const MapUI = () => {
         }
     };
 
+    
+
+    // Синхронизация состояния кнопки с реальным состоянием пробок на карте
+    useEffect(() => {
+        if (mapInstance) {
+            // Проверяем текущее состояние пробок
+            if (mapInstance.isTrafficOn) {
+                const isOn = mapInstance.isTrafficOn();
+                setTrafficEnabled(isOn);
+            }
+            
+            // Подписываемся на события показа/скрытия пробок
+            const handleTrafficShow = () => {
+                setTrafficEnabled(true);
+                console.log('Событие: пробки показаны');
+            };
+            
+            const handleTrafficHide = () => {
+                setTrafficEnabled(false);
+                console.log('Событие: пробки скрыты');
+            };
+            
+            if (mapInstance.on) {
+                mapInstance.on('trafficshow', handleTrafficShow);
+                mapInstance.on('traffichide', handleTrafficHide);
+            }
+            
+            return () => {
+                if (mapInstance.off && mapInstance.on) {
+                    mapInstance.off('trafficshow', handleTrafficShow);
+                    mapInstance.off('traffichide', handleTrafficHide);
+                }
+            };
+        }
+    }, [mapInstance]);
+
+    // Подписываемся на события оценки пробок
+    useEffect(() => {
+        if (mapInstance) {
+            const handleTrafficScore = (event) => {
+                // Извлекаем score из объекта события
+                let score = event;
+                if (event && typeof event === 'object' && event.score !== undefined) {
+                    score = event.score;
+                }
+                if (typeof score === 'number') {
+                    setTrafficScore(score);
+                    console.log('Текущая оценка пробок:', score);
+                } else if (typeof score === 'string' && !isNaN(parseFloat(score))) {
+                    setTrafficScore(parseFloat(score));
+                }
+            };
+
+            if (mapInstance.on) {
+                mapInstance.on('trafficscore', handleTrafficScore);
+                
+                mapInstance.on('trafficupdate', (data) => {
+                    console.log('Обновление пробок:', data);
+                    if (data && typeof data === 'object') {
+                        if (data.score !== undefined) {
+                            const score = typeof data.score === 'number' ? data.score : parseFloat(data.score);
+                            if (!isNaN(score)) {
+                                setTrafficScore(score);
+                            }
+                        }
+                    }
+                });
+            }
+
+            return () => {
+                if (mapInstance.off && mapInstance.on) {
+                    mapInstance.off('trafficscore', handleTrafficScore);
+                }
+            };
+        }
+    }, [mapInstance]);
+
     return (
         <>
             {/* Левая панель */}
@@ -214,47 +311,75 @@ const MapUI = () => {
                         className={`map-toggle-btn ${trafficEnabled ? 'active' : ''}`}
                         onClick={toggleTraffic}
                     >
-                        Пробки {trafficEnabled ? 'ON' : 'OFF'}
+                        Пробки {trafficEnabled ? 'вкл' : 'выкл'}
                     </button>
                     <button 
                         className={`map-toggle-btn ${globeEnabled ? 'active' : ''}`}
                         onClick={toggleGlobe}
                         style={{ marginTop: '8px' }}
                     >
-                        Глобус {globeEnabled ? 'ON' : 'OFF'}
+                        Глобус {globeEnabled ? 'вкл' : 'выкл'}
                     </button>
                     <button 
                         className={`map-toggle-btn ${immersiveRoadsEnabled ? 'active' : ''}`}
                         onClick={toggleImmersiveRoads}
                         style={{ marginTop: '8px' }}
                     >
-                        3D Дороги {immersiveRoadsEnabled ? 'ON' : 'OFF'}
+                        Иммерсивные дороги {immersiveRoadsEnabled ? 'вкл' : 'выкл'}
                     </button>
                 </div>
+
+                
             </div>
-            
-            
-            
-            {/* Легенда */}
-            <div className="map-legend">
-                <div className="map-legend-title">Легенда тепловой карты</div>
-                <div className="map-legend-item">
-                    <div className="map-legend-color heatmap-low"></div>
-                    <span className="map-legend-text">Низкая плотность ДТП</span>
-                </div>
-                <div className="map-legend-item">
-                    <div className="map-legend-color heatmap-mid"></div>
-                    <span className="map-legend-text">Средняя плотность</span>
-                </div>
-                <div className="map-legend-item">
-                    <div className="map-legend-color heatmap-high"></div>
-                    <span className="map-legend-text">Высокая плотность</span>
-                </div>
+
+            {/* Правая панель с зумом */}
+            <div style={{
+                position: 'absolute',
+                right: '20px',
+                bottom: '20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                zIndex: 1000
+            }}>
+                <button 
+                    onClick={zoomIn}
+                    style={{
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '4px',
+                        backgroundColor: 'white',
+                        border: '1px solid #ccc',
+                        cursor: 'pointer',
+                        fontSize: '20px',
+                        fontWeight: 'bold',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                        zIndex: 1000
+                    }}
+                >
+                    +
+                </button>
+                <button 
+                    onClick={zoomOut}
+                    style={{
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '4px',
+                        backgroundColor: 'white',
+                        border: '1px solid #ccc',
+                        cursor: 'pointer',
+                        fontSize: '20px',
+                        fontWeight: 'bold',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                        zIndex: 1000
+                    }}
+                >
+                    −
+                </button>
             </div>
         </>
     );
 };
-
 
 export const Map = () => {
     return (
